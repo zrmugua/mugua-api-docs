@@ -1,0 +1,66 @@
+---
+import { ArrowLeftIcon, ArrowRightIcon, LinkSimpleIcon } from '@phosphor-icons/react/dist/ssr'
+import DocsLayout from '../layouts/DocsLayout.astro'
+import CodeExample from '../components/CodeExample.jsx'
+import { CopyPage, DocOutline, MobileOutline } from '../components/DocControls.jsx'
+import { BillingCalculator, ConfigFill, EndpointCopy } from '../components/Widgets.jsx'
+import { docHref, getPages, theme } from '../lib/content.js'
+
+export async function getStaticPaths() {
+  const pages = await getPages()
+  return pages.map((page) => ({ params: { slug: page.route }, props: { page } }))
+}
+
+const { page } = Astro.props
+const outline = page.outline
+---
+
+<DocsLayout title={page.title} description={page.description} path={page.href} current={'/' + page.route} crumbs={[page.group ?? '文档', page.navTitle]}>
+  <div class="document-intro">
+    <div class="document-intro-inner">
+      <div class="intro-heading">
+        <h1>{page.title}</h1>
+        <CopyPage client:idle text={page.aiText} />
+      </div>
+      {page.descriptionHtml && <div class="intro-description" set:html={page.descriptionHtml} />}
+      {page.lastVerified && <p class="doc-meta">上游资料核对 <time datetime={page.lastVerified}>{page.lastVerified}</time></p>}
+    </div>
+  </div>
+  {outline.length > 0 && <MobileOutline client:load chapters={outline} />}
+
+  <div class:list={['content-grid', { 'content-grid-single': outline.length === 0 }]}>
+    <main id="main" class="doc-content" tabindex="-1">
+      {[{ id: null, parts: page.lead }, ...page.chapters].filter((chapter) => chapter.id || chapter.parts.length).map((chapter) => (
+        <section class="chapter">
+          {chapter.id && (
+            <h2 id={chapter.id}>
+              <Fragment set:html={chapter.titleHtml} />
+              <a class="heading-anchor" href={'#' + chapter.id} aria-label={'链接到本节：' + chapter.title}><LinkSimpleIcon size={18} /></a>
+            </h2>
+          )}
+          {chapter.parts.map((part) => part.type === 'code'
+            ? <CodeExample client:visible examples={part.examples} />
+            : part.type === 'widget'
+              ? part.name === 'EndpointCopy' ? <EndpointCopy client:visible />
+                : part.name === 'BillingCalculator' ? <BillingCalculator client:visible />
+                : <ConfigFill client:visible tool={part.props.tool} />
+              : <Fragment set:html={part.html} />
+          )}
+        </section>
+      ))}
+      {(page.prev || page.next) && (
+        <nav class="pager" aria-label="上一篇和下一篇">
+          {page.prev
+            ? <a class="pager-link" href={docHref(page.prev.link)} rel="prev"><span class="pager-label"><ArrowLeftIcon size={13} /> {theme.docFooter.prev}</span><span class="pager-title">{page.prev.text}</span></a>
+            : <span />}
+          {page.next && <a class="pager-link pager-next" href={docHref(page.next.link)} rel="next"><span class="pager-label">{theme.docFooter.next} <ArrowRightIcon size={13} /></span><span class="pager-title">{page.next.text}</span></a>}
+        </nav>
+      )}
+    </main>
+    {outline.length > 0 && (
+      <aside class="right-rail">
+        <div class="outline-sticky"><DocOutline client:load chapters={outline} /></div>
+      </aside>
+    )}
+  </div>
+</DocsLayout>

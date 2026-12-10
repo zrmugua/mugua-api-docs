@@ -1,0 +1,169 @@
+---
+import { ArrowUpRightIcon, CaretDownIcon, MagnifyingGlassIcon, SidebarSimpleIcon, XIcon } from '@phosphor-icons/react/dist/ssr'
+import { Button, LinkButton } from '@cloudflare/kumo/components/button'
+import { DocSearch, ThemeMenu } from '../components/DocControls.jsx'
+import { consoleUrl, defaultDescription, docHref, sidebar, site, siteName, theme } from '../lib/content.js'
+import '../styles/docs.css'
+
+interface Props {
+  title?: string
+  description?: string
+  path: string
+  current?: string
+  crumbs?: string[]
+  noindex?: boolean
+}
+const { title, description = defaultDescription, path, current, crumbs = [], noindex = false } = Astro.props
+const pageTitle = title ? `${title} | ${siteName}` : siteName
+const canonical = site + path
+const footer = theme.footer
+---
+
+<!doctype html>
+<html lang="zh-CN" data-mode="light" class="bg-kumo-canvas text-kumo-default">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#2463d4" />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="stylesheet" href="/fonts/inter-latin.css" />
+    <link rel="stylesheet" href="/fonts/noto-sans-sc.css" />
+    <script is:inline>
+      try {
+        const mode = localStorage.getItem('mugua-docs-mode') || 'system'
+        document.documentElement.dataset.mode = mode === 'system'
+          ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : mode
+        if (localStorage.getItem('mugua-docs-sidebar') === 'collapsed') document.documentElement.classList.add('sidebar-collapsed')
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <a class="skip-link" href="#main">跳到正文</a>
+      <div class="icon-rail">
+        <button id="sidebar-toggle" aria-label="收起文档导航" aria-expanded="true" aria-controls="docs-sidebar">
+          <img src="/logo.svg" alt="" width="25" height="25" />
+        </button>
+      </div>
+      <header class="mobile-header">
+        <Button id="mobile-menu-toggle" variant="ghost" shape="square" aria-label="打开文档导航" aria-controls="mobile-navigation" aria-expanded="false">
+          <SidebarSimpleIcon size={21} />
+        </Button>
+        <a class="mobile-brand" href="/">木瓜 API</a>
+        <div class="mobile-header-actions">
+          <a href={consoleUrl} class="mobile-console">控制台 <ArrowUpRightIcon size={13} /></a>
+          <Button id="mobile-search" variant="ghost" shape="square" aria-label="搜索文档"><MagnifyingGlassIcon size={18} /></Button>
+          <ThemeMenu client:load />
+        </div>
+      </header>
+      <aside id="docs-sidebar" class="docs-sidebar">
+        <a class="sidebar-brand" href="/">木瓜 API <span>文档</span></a>
+        <div class="sidebar-scroll">
+          <DocSearch client:load />
+          <nav aria-label="文档导航">
+            {sidebar.map(({ text, items }) => (
+              <details class="nav-group" open>
+                <summary>{text}<CaretDownIcon size={12} /></summary>
+                <ul>
+                  {items.map((item) => (
+                    <li><a href={docHref(item.link)} aria-current={item.link === current ? 'page' : undefined}>{item.text}</a></li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </nav>
+        </div>
+        <div class="sidebar-footer">
+          <LinkButton href={consoleUrl} variant="secondary" size="sm">打开控制台 <ArrowUpRightIcon size={14} /></LinkButton>
+        </div>
+      </aside>
+      <script is:inline>
+        if (document.documentElement.classList.contains('sidebar-collapsed')) {
+          document.getElementById('docs-sidebar').setAttribute('inert', '')
+          const toggle = document.getElementById('sidebar-toggle')
+          toggle.setAttribute('aria-expanded', 'false')
+          toggle.setAttribute('aria-label', '展开文档导航')
+        }
+      </script>
+      <dialog id="mobile-navigation" aria-label="文档导航">
+        <div class="mobile-nav-header"><span>木瓜 API</span><Button id="mobile-menu-close" variant="ghost" shape="square" aria-label="关闭文档导航"><XIcon size={19} /></Button></div>
+        <nav aria-label="手机文档导航">
+          {sidebar.map(({ text, items }) => (
+            <details class="nav-group" open>
+              <summary>{text}<CaretDownIcon size={12} /></summary>
+              <ul>{items.map((item) => <li><a href={docHref(item.link)} aria-current={item.link === current ? 'page' : undefined}>{item.text}</a></li>)}</ul>
+            </details>
+          ))}
+        </nav>
+      </dialog>
+
+      <div class="document-shell">
+        <header class="document-toolbar">
+          <span class="toolbar-title">
+            {crumbs.map((crumb, index) => <>{index > 0 && <span>/</span>}{crumb}</>)}
+          </span>
+          <a href={consoleUrl} class="toolbar-console">api.mugua.link <ArrowUpRightIcon size={13} /></a>
+          <div class="toolbar-theme"><ThemeMenu client:load /></div>
+        </header>
+        <div class="document-frame">
+          <slot />
+          <footer class="site-footer">
+            <div class="site-footer-inner">
+              <p set:html={footer.message} />
+              <p>{footer.copyright}</p>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </div>
+    <script>
+      const root = document.documentElement
+      const toggle = document.querySelector('#sidebar-toggle')
+      toggle?.addEventListener('click', () => {
+        const collapsed = root.classList.toggle('sidebar-collapsed')
+        toggle.setAttribute('aria-expanded', String(!collapsed))
+        toggle.setAttribute('aria-label', collapsed ? '展开文档导航' : '收起文档导航')
+        document.querySelector('#docs-sidebar')?.toggleAttribute('inert', collapsed)
+        try { localStorage.setItem('mugua-docs-sidebar', collapsed ? 'collapsed' : 'open') } catch {}
+        const logo = toggle.querySelector('img')
+        logo?.classList.remove('is-nudging')
+        void logo?.offsetWidth
+        logo?.classList.add('is-nudging')
+      })
+      toggle?.querySelector('img')?.addEventListener('animationend', (event) => {
+        (event.currentTarget as HTMLElement).classList.remove('is-nudging')
+      })
+
+      // Keep the current page visible in a long sidebar.
+      const currentLink = document.querySelector<HTMLElement>('.docs-sidebar a[aria-current="page"]')
+      const scroller = document.querySelector<HTMLElement>('.sidebar-scroll')
+      if (currentLink && scroller) {
+        const top = currentLink.offsetTop - scroller.offsetTop
+        if (top + currentLink.offsetHeight > scroller.clientHeight) scroller.scrollTop = top - scroller.clientHeight / 2
+      }
+
+      const mobileNavigation = document.querySelector<HTMLDialogElement>('#mobile-navigation')
+      const mobileToggle = document.querySelector('#mobile-menu-toggle')
+      mobileToggle?.addEventListener('click', () => {
+        mobileNavigation?.showModal()
+        mobileToggle.setAttribute('aria-expanded', 'true')
+        mobileNavigation?.querySelector<HTMLElement>('a[aria-current="page"]')?.scrollIntoView({ block: 'center' })
+      })
+      document.querySelector('#mobile-menu-close')?.addEventListener('click', () => mobileNavigation?.close())
+      mobileNavigation?.addEventListener('close', () => mobileToggle?.setAttribute('aria-expanded', 'false'))
+      mobileNavigation?.addEventListener('click', (event) => {
+        if (event.target === mobileNavigation) mobileNavigation.close()
+      })
+      document.querySelector('#mobile-search')?.addEventListener('click', () => window.dispatchEvent(new Event('mugua:open-search')))
+    </script>
+  </body>
+</html>

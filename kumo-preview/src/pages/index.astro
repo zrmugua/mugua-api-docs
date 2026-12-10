@@ -1,0 +1,99 @@
+---
+import { ArrowRightIcon, ArrowUpRightIcon } from '@phosphor-icons/react/dist/ssr'
+import { LinkButton } from '@cloudflare/kumo/components/button'
+import DocsLayout from '../layouts/DocsLayout.astro'
+import { EndpointCopy } from '../components/Widgets.jsx'
+import { consoleUrl, docHref, getHome, qqUrl } from '../lib/content.js'
+
+const home = getHome()
+const hero = home.hero
+const paths = [
+  { step: '01', title: '发出第一次请求', detail: '创建密钥、查询模型，用 cURL 或 PowerShell 跑通一次调用。', link: '/guide/start', action: '快速开始' },
+  { step: '02', title: '连接你的开发工具', detail: '为 Claude Code、Codex、OpenCode 和桌面客户端找到对应配置。', link: '/guide/tools', action: '选择工具' },
+  { step: '03', title: '构建自己的应用', detail: '从 SDK 示例到流式输出，按协议查阅参数与响应结构。', link: '/guide/sdk', action: '查看 SDK 示例' }
+]
+const protocols = [
+  { name: 'Chat Completions', path: '/v1/chat/completions', usage: '聊天应用 · OpenAI 兼容客户端', link: '/reference/chat-completions' },
+  { name: 'Responses API', path: '/v1/responses', usage: 'Codex · Responses 模式的代理工具', link: '/reference/responses' },
+  { name: 'Anthropic Messages', path: '/v1/messages', usage: 'Claude Code · Anthropic SDK', link: '/reference/anthropic-messages' },
+  { name: 'Images', path: '/v1/images/generations', usage: 'OpenAI 兼容图片生成', link: '/reference/images' }
+]
+const tools = [
+  ['Claude Code', '/cli/claude-code'], ['Codex', '/cli/codex'], ['OpenCode', '/cli/opencode'], ['OpenClaw', '/cli/openclaw'],
+  ['Cherry Studio', '/client/cherry-studio'], ['CC Switch', '/cli/cc-switch'], ['AIO Coding Hub', '/cli/aio-coding-hub']
+]
+---
+
+<DocsLayout title={home.title} description={home.description} path="/" crumbs={['开发者文档']}>
+  <div class="document-intro home-hero">
+    <div class="document-intro-inner">
+      <p class="home-eyebrow"><img src="/logo.svg" alt="" width="20" height="20" />{hero.name}</p>
+      <h1>{hero.text}</h1>
+      <p class="home-tagline">{hero.tagline}</p>
+      <div class="home-actions">
+        {hero.actions.map((action) => (
+          <LinkButton href={docHref(action.link)} variant={action.theme === 'brand' ? 'primary' : 'secondary'}>{action.text.replace(/\s*→$/, '')}{action.theme === 'brand' && <ArrowRightIcon size={15} />}</LinkButton>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <main id="main" class="home-content" tabindex="-1">
+    <section class="home-section" aria-labelledby="paths-title">
+      <div class="home-section-head">
+        <div><p class="home-kicker">从这里开始</p><h2 id="paths-title">找到适合你的接入方式</h2></div>
+        <a href={docHref('/guide/intro')}>了解木瓜 API <ArrowUpRightIcon size={13} /></a>
+      </div>
+      <div class="path-grid">
+        {paths.map((path) => (
+          <a href={docHref(path.link)} class="path-card">
+            <span class="path-step">{path.step}</span>
+            <h3>{path.title}</h3>
+            <p>{path.detail}</p>
+            <span class="path-action">{path.action} <ArrowRightIcon size={13} /></span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="home-section" aria-label="接入地址与线路速查">
+      <EndpointCopy client:visible compact />
+    </section>
+
+    <section class="home-section" aria-labelledby="protocol-title">
+      <div class="home-section-head">
+        <div><p class="home-kicker">接口速览</p><h2 id="protocol-title">按协议接入，按需求选择</h2></div>
+        <a href={docHref('/reference/protocols')}>协议对照 <ArrowUpRightIcon size={13} /></a>
+      </div>
+      <div class="protocol-list">
+        {protocols.map((protocol) => (
+          <a href={docHref(protocol.link)} class="protocol-row">
+            <span class="protocol-name">{protocol.name}</span>
+            <code><span class="http-method">POST</span> {protocol.path}</code>
+            <span class="protocol-usage">{protocol.usage}</span>
+            <ArrowRightIcon size={14} />
+          </a>
+        ))}
+      </div>
+      <p class="home-note">可用模型由令牌<a href={docHref('/guide/groups')}>分组</a>决定，具体分组与价格以<a href={consoleUrl} target="_blank" rel="noreferrer">控制台</a>为准。AI 编程工具可直接读取 <a href="/llms.txt">llms.txt</a> 或 <a href="/llms-full.txt">llms-full.txt</a>。</p>
+    </section>
+
+    <section class="home-section" aria-labelledby="tools-title">
+      <div class="home-section-head"><div><p class="home-kicker">工具接入</p><h2 id="tools-title">让常用工具准备就绪</h2></div></div>
+      <div class="tool-links">
+        {tools.map(([name, link]) => <a href={docHref(link)}>{name} <ArrowRightIcon size={13} /></a>)}
+      </div>
+    </section>
+
+    <section class="help-strip">
+      <div>
+        <p class="help-title">接入遇到问题，或想第一时间获取上新通知？</p>
+        <p>模型上新、抽奖活动与站点通知均在 QQ 群发布；排查报错可先按状态码与路径定位。</p>
+      </div>
+      <div class="help-actions">
+        <LinkButton href={docHref('/guide/troubleshooting')} variant="secondary">打开故障排查</LinkButton>
+        <LinkButton href={qqUrl} variant="primary" target="_blank" rel="noreferrer">加入 QQ 用户群 <ArrowUpRightIcon size={14} /></LinkButton>
+      </div>
+    </section>
+  </main>
+</DocsLayout>
