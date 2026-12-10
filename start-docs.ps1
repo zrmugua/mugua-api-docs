@@ -19,7 +19,7 @@ if (!$npmCommand) {
   throw '请安装 Node.js 24 LTS，然后在项目目录运行 npm ci。'
 }
 
-if (!(Test-Path -LiteralPath (Join-Path $docsRoot 'node_modules\vitepress'))) {
+if (!(Test-Path -LiteralPath (Join-Path $docsRoot 'node_modules\vitepress')) -or !(Test-Path -LiteralPath (Join-Path $docsRoot 'kumo-preview\node_modules\astro'))) {
   throw '请先在项目目录运行 npm ci 安装文档站依赖。'
 }
 

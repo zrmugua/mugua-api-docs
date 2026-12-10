@@ -1,6 +1,6 @@
 # 木瓜 API 文档站
 
-基于 VitePress 的中文开发者文档，覆盖首次 API 调用、SDK、开发工具、客户端、协议参考和故障排查。
+中文开发者文档，内容写在 `docs/` 的 Markdown 里，站点由 `kumo-preview/`（Astro + Cloudflare Kumo UI）生成，覆盖首次 API 调用、SDK、开发工具、客户端、协议参考和故障排查。
 
 线上文档站：[https://docs.668851.xyz](https://docs.668851.xyz) · 控制台：[https://api.mugua.link](https://api.mugua.link) · QQ 用户群：[加入交流群](https://qm.qq.com/q/Q90cLKHh2k)
 
@@ -13,7 +13,7 @@ npm ci
 npm run docs:dev
 ```
 
-默认访问 [http://localhost:5173](http://localhost:5173)。Windows 也可运行：
+`npm ci` 会通过 `postinstall` 一并安装 `kumo-preview/` 的依赖。默认访问 [http://localhost:4321](http://localhost:4321)。Windows 也可运行：
 
 ```powershell
 .\start-docs.ps1
@@ -35,8 +35,9 @@ npm run docs:preview
 - `docs:check`：检查每页 SEO `description`、Markdown 与导航内部链接、锚点、禁用残留词，以及 JSON、TOML、JavaScript、PowerShell、Bash 内联 JSON（与可用环境下的 Python）示例。
 - `docs:verify`：依次生成 `llms.txt`、检查源码、构建站点，并检查生成 HTML 中的内部链接、锚点、本地资源以及 `sitemap.xml` / `robots.txt` / `llms.txt`。
 - `docs:sync-check`：拉取线上 `https://api.mugua.link/api/status`，核对文档里的线路、充值比例、文档站域名与 QQ 群链接是否与线上配置一致。
-- `docs:preview`：预览 `docs/.vitepress/dist/` 构建产物，默认端口 4173。
-- `docs:build`：生成 `llms.txt` 并构建静态站点（包含 `sitemap.xml`）。
+- `docs:preview`：预览 `kumo-preview/dist/` 构建产物，默认端口 4321。
+- `docs:build`：生成 `llms.txt` 并用 Kumo 构建静态站点到 `kumo-preview/dist/`（包含 `sitemap.xml`、`search-index.json`）。
+- `vitepress:dev` / `vitepress:build` / `vitepress:preview`：旧版 VitePress 站点，仍用于 `docs:verify` 的构建校验。
 
 `docs:check` 不检查外部链接的网络可用性，也不执行真实 API 调用。真实调用需使用测试账号手动验证。
 
@@ -71,4 +72,4 @@ npm run docs:preview
 
 ## 发布
 
-将 `docs/.vitepress/dist/` 部署到静态托管服务，保留页面、`sitemap.xml`、`robots.txt`、`llms.txt` 及静态资源的目录结构。
+运行 `npm run docs:build`，将 `kumo-preview/dist/` 部署到静态托管服务（Node.js 24），保留页面、`sitemap.xml`、`robots.txt`、`llms.txt` 及静态资源的目录结构。
