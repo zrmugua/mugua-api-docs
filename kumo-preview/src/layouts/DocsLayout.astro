@@ -12,17 +12,15 @@ interface Props {
   current?: string
   crumbs?: string[]
   noindex?: boolean
-  bare?: boolean
 }
-const { title, description = defaultDescription, path, current, crumbs = [], noindex = false, bare = false } = Astro.props
-const topNav = theme.nav.filter((item) => item.link.startsWith('/'))
+const { title, description = defaultDescription, path, current, crumbs = [], noindex = false } = Astro.props
 const pageTitle = title ? `${title} | ${siteName}` : siteName
 const canonical = site + path
 const footer = theme.footer
 ---
 
 <!doctype html>
-<html lang="zh-CN" data-mode="light" class:list={['bg-kumo-canvas text-kumo-default', { 'layout-bare': bare }]}>
+<html lang="zh-CN" data-mode="light" class="bg-kumo-canvas text-kumo-default">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -53,13 +51,11 @@ const footer = theme.footer
   <body>
     <div class="app-shell">
       <a class="skip-link" href="#main">跳到正文</a>
-      {!bare && (
       <div class="icon-rail">
         <button id="sidebar-toggle" aria-label="收起文档导航" aria-expanded="true" aria-controls="docs-sidebar">
           <img src="/logo.svg" alt="" width="25" height="25" />
         </button>
       </div>
-      )}
       <header class="mobile-header">
         <Button id="mobile-menu-toggle" variant="ghost" shape="square" aria-label="打开文档导航" aria-controls="mobile-navigation" aria-expanded="false">
           <SidebarSimpleIcon size={21} />
@@ -71,8 +67,6 @@ const footer = theme.footer
           <ThemeMenu client:load />
         </div>
       </header>
-      {!bare && (
-        <Fragment>
       <aside id="docs-sidebar" class="docs-sidebar">
         <a class="sidebar-brand" href="/">木瓜 API <span>文档</span></a>
         <div class="sidebar-scroll">
@@ -113,8 +107,6 @@ const footer = theme.footer
           toggle.setAttribute('aria-label', '展开文档导航')
         }
       </script>
-        </Fragment>
-      )}
       <dialog id="mobile-navigation" aria-label="文档导航">
         <div class="mobile-nav-header"><span>木瓜 API</span><Button id="mobile-menu-close" variant="ghost" shape="square" aria-label="关闭文档导航"><XIcon size={19} /></Button></div>
         <nav aria-label="手机文档导航">
@@ -129,19 +121,9 @@ const footer = theme.footer
 
       <div class="document-shell">
         <header class="document-toolbar">
-          {bare ? (
-            <Fragment>
-              <a class="toolbar-brand" href="/"><img src="/logo.svg" alt="" width="22" height="22" />木瓜 API <span>文档</span></a>
-              <nav class="toolbar-nav" aria-label="主导航">
-                {topNav.map((item) => <a href={docHref(item.link)}>{item.text}</a>)}
-              </nav>
-              <div class="toolbar-search"><DocSearch client:load /></div>
-            </Fragment>
-          ) : (
-            <span class="toolbar-title">
-              {crumbs.map((crumb, index) => <>{index > 0 && <span>/</span>}{crumb}</>)}
-            </span>
-          )}
+          <span class="toolbar-title">
+            {crumbs.map((crumb, index) => <>{index > 0 && <span>/</span>}{crumb}</>)}
+          </span>
           <a href={consoleUrl} class="toolbar-console">api.mugua.link <ArrowUpRightIcon size={13} /></a>
           <div class="toolbar-theme"><ThemeMenu client:load /></div>
         </header>
