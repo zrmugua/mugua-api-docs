@@ -12,15 +12,17 @@ interface Props {
   current?: string
   crumbs?: string[]
   noindex?: boolean
+  bare?: boolean
 }
-const { title, description = defaultDescription, path, current, crumbs = [], noindex = false } = Astro.props
+const { title, description = defaultDescription, path, current, crumbs = [], noindex = false, bare = false } = Astro.props
+const topNav = theme.nav.filter((item) => item.link.startsWith('/'))
 const pageTitle = title ? `${title} | ${siteName}` : siteName
 const canonical = site + path
 const footer = theme.footer
 ---
 
 <!doctype html>
-<html lang="zh-CN" data-mode="light" class="bg-kumo-canvas text-kumo-default">
+<html lang="zh-CN" data-mode="light" class:list={['bg-kumo-canvas text-kumo-default', { 'layout-bare': bare }]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -35,6 +37,8 @@ const footer = theme.footer
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="preload" href="/fonts/inter-latin-6.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/noto-sans-sc-0.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/fonts/inter-latin.css" />
     <link rel="stylesheet" href="/fonts/noto-sans-sc.css" />
     <script is:inline>
@@ -49,11 +53,13 @@ const footer = theme.footer
   <body>
     <div class="app-shell">
       <a class="skip-link" href="#main">跳到正文</a>
+      {!bare && (
       <div class="icon-rail">
         <button id="sidebar-toggle" aria-label="收起文档导航" aria-expanded="true" aria-controls="docs-sidebar">
           <img src="/logo.svg" alt="" width="25" height="25" />
         </button>
       </div>
+      )}
       <header class="mobile-header">
         <Button id="mobile-menu-toggle" variant="ghost" shape="square" aria-label="打开文档导航" aria-controls="mobile-navigation" aria-expanded="false">
           <SidebarSimpleIcon size={21} />
@@ -65,6 +71,8 @@ const footer = theme.footer
           <ThemeMenu client:load />
         </div>
       </header>
+      {!bare && (
+        <Fragment>
       <aside id="docs-sidebar" class="docs-sidebar">
         <a class="sidebar-brand" href="/">木瓜 API <span>文档</span></a>
         <div class="sidebar-scroll">
@@ -87,6 +95,17 @@ const footer = theme.footer
         </div>
       </aside>
       <script is:inline>
+        try {
+          const scroller = document.querySelector('.sidebar-scroll')
+          const saved = sessionStorage.getItem('mugua-sidebar-scroll')
+          if (saved !== null) scroller.scrollTop = Number(saved)
+          const current = scroller.querySelector('a[aria-current="page"]')
+          if (current) {
+            const top = current.offsetTop - scroller.offsetTop
+            if (top < scroller.scrollTop || top + current.offsetHeight > scroller.scrollTop + scroller.clientHeight) scroller.scrollTop = top - scroller.clientHeight / 2
+          }
+          addEventListener('pagehide', () => sessionStorage.setItem('mugua-sidebar-scroll', String(scroller.scrollTop)))
+        } catch {}
         if (document.documentElement.classList.contains('sidebar-collapsed')) {
           document.getElementById('docs-sidebar').setAttribute('inert', '')
           const toggle = document.getElementById('sidebar-toggle')
@@ -94,6 +113,8 @@ const footer = theme.footer
           toggle.setAttribute('aria-label', '展开文档导航')
         }
       </script>
+        </Fragment>
+      )}
       <dialog id="mobile-navigation" aria-label="文档导航">
         <div class="mobile-nav-header"><span>木瓜 API</span><Button id="mobile-menu-close" variant="ghost" shape="square" aria-label="关闭文档导航"><XIcon size={19} /></Button></div>
         <nav aria-label="手机文档导航">
@@ -108,9 +129,19 @@ const footer = theme.footer
 
       <div class="document-shell">
         <header class="document-toolbar">
-          <span class="toolbar-title">
-            {crumbs.map((crumb, index) => <>{index > 0 && <span>/</span>}{crumb}</>)}
-          </span>
+          {bare ? (
+            <Fragment>
+              <a class="toolbar-brand" href="/"><img src="/logo.svg" alt="" width="22" height="22" />木瓜 API <span>文档</span></a>
+              <nav class="toolbar-nav" aria-label="主导航">
+                {topNav.map((item) => <a href={docHref(item.link)}>{item.text}</a>)}
+              </nav>
+              <div class="toolbar-search"><DocSearch client:load /></div>
+            </Fragment>
+          ) : (
+            <span class="toolbar-title">
+              {crumbs.map((crumb, index) => <>{index > 0 && <span>/</span>}{crumb}</>)}
+            </span>
+          )}
           <a href={consoleUrl} class="toolbar-console">api.mugua.link <ArrowUpRightIcon size={13} /></a>
           <div class="toolbar-theme"><ThemeMenu client:load /></div>
         </header>
@@ -142,14 +173,6 @@ const footer = theme.footer
       toggle?.querySelector('img')?.addEventListener('animationend', (event) => {
         (event.currentTarget as HTMLElement).classList.remove('is-nudging')
       })
-
-      // Keep the current page visible in a long sidebar.
-      const currentLink = document.querySelector<HTMLElement>('.docs-sidebar a[aria-current="page"]')
-      const scroller = document.querySelector<HTMLElement>('.sidebar-scroll')
-      if (currentLink && scroller) {
-        const top = currentLink.offsetTop - scroller.offsetTop
-        if (top + currentLink.offsetHeight > scroller.clientHeight) scroller.scrollTop = top - scroller.clientHeight / 2
-      }
 
       const mobileNavigation = document.querySelector<HTMLDialogElement>('#mobile-navigation')
       const mobileToggle = document.querySelector('#mobile-menu-toggle')

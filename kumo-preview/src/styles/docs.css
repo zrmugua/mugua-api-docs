@@ -264,6 +264,17 @@ button, summary { -webkit-tap-highlight-color: transparent; }
 .not-found p { color: var(--text-color-kumo-subtle); }
 .not-found kbd { padding: 1px 5px; border: 1px solid var(--color-kumo-line); border-radius: 4px; font: 12px var(--font-mono); }
 
+.layout-bare .document-shell { margin-left: 0; transition: none; }
+.layout-bare .document-frame { margin-right: 0; border-right: 0; }
+.toolbar-brand { display: flex; flex-shrink: 0; align-items: center; gap: 8px; padding-left: 20px; font-size: 14px; font-weight: 600; }
+.toolbar-brand span { color: var(--text-color-kumo-subtle); font-size: 12px; font-weight: 400; }
+.toolbar-nav { display: flex; gap: 2px; margin-left: 28px; }
+.toolbar-nav a { padding: 6px 10px; border-radius: 8px; color: var(--text-color-kumo-subtle); font-size: 13px; }
+.toolbar-nav a:hover { background: var(--color-kumo-tint); color: var(--text-color-kumo-default); }
+.toolbar-search { width: 220px; margin-left: auto; margin-right: 16px; }
+.toolbar-search .search-trigger { height: 32px; margin-bottom: 0; }
+.layout-bare .toolbar-console { margin-left: 0; }
+
 @media (max-width: 1199px) {
   .content-grid { grid-template-columns: minmax(0, 1fr); }
   .intro-description, .doc-meta { max-width: none; }
